@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FileQuestion, FolderGit2, LayoutGrid } from 'lucide-react';
+import { BookOpen, ClipboardList, FileQuestion, FolderGit2, LayoutGrid } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -14,6 +14,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as examsIndex } from '@/routes/exams';
 import { index as questionsIndex } from '@/routes/questions';
 import type { NavItem } from '@/types';
 
@@ -27,6 +28,11 @@ const mainNavItems: NavItem[] = [
         title: 'Bank Soal',
         href: questionsIndex(),
         icon: FileQuestion,
+    },
+    {
+        title: 'Ujian',
+        href: examsIndex(),
+        icon: ClipboardList,
     },
 ];
 

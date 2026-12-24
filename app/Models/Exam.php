@@ -14,6 +14,27 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Exam extends Model
 {
+    /**
+     * Huruf & angka yang tidak mirip (tanpa 0/O, 1/I/L).
+     */
+    public const TOKEN_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+    /**
+     * Buat token 6 karakter yang belum dipakai ujian lain.
+     */
+    public static function generateToken(): string
+    {
+        do {
+            $token = '';
+
+            for ($i = 0; $i < 6; $i++) {
+                $token .= self::TOKEN_CHARS[random_int(0, strlen(self::TOKEN_CHARS) - 1)];
+            }
+        } while (static::where('token', $token)->exists());
+
+        return $token;
+    }
+
     protected function casts(): array
     {
         return [

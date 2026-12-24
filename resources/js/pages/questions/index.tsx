@@ -1,6 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { FileUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import QuestionController from '@/actions/App/Http/Controllers/QuestionController';
+import QuestionImportController from '@/actions/App/Http/Controllers/QuestionImportController';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -38,11 +39,18 @@ export default function QuestionIndex({ questions }: { questions: Paginated<Row>
             <div className="space-y-6 p-4">
                 <div className="flex items-start justify-between gap-4">
                     <Heading title="Bank Soal" description="Soal pilihan ganda untuk ujian" />
-                    <Button asChild>
-                        <Link href={create()}>
-                            <Plus /> Tambah soal
-                        </Link>
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button variant="outline" asChild>
+                            <Link href={QuestionImportController.create()}>
+                                <FileUp /> Import CSV
+                            </Link>
+                        </Button>
+                        <Button asChild>
+                            <Link href={create()}>
+                                <Plus /> Tambah soal
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
 
                 <div className="overflow-x-auto rounded-xl border">
