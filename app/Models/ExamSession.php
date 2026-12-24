@@ -4,11 +4,13 @@ namespace App\Models;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['exam_id', 'user_id', 'started_at', 'submitted_at', 'score'])]
+#[Fillable(['exam_id', 'user_id', 'device_token', 'started_at', 'submitted_at', 'score'])]
+#[Hidden(['device_token'])]
 class ExamSession extends Model
 {
     protected function casts(): array
@@ -33,6 +35,11 @@ class ExamSession extends Model
     public function answers(): HasMany
     {
         return $this->hasMany(Answer::class);
+    }
+
+    public function logs(): HasMany
+    {
+        return $this->hasMany(ExamLog::class);
     }
 
     /**

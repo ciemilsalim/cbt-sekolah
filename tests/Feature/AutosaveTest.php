@@ -6,8 +6,7 @@ use App\Models\User;
 test('autosave membalas JSON dan menyimpan jawaban', function () {
     $exam = ujianBerjalan();
     $siswa = User::factory()->create();
-    $this->actingAs($siswa)->post(route('ujian.join'), ['token' => 'CBT8AB']);
-    $session = ExamSession::firstOrFail();
+    $session = ikutUjian($siswa);
     $soal = $exam->questions->first();
 
     $this->actingAs($siswa)

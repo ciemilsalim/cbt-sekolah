@@ -19,11 +19,13 @@ export default function UjianShow({
     questions,
     answers: awal,
     remaining,
+    pelanggaran: awalPelanggaran,
 }: {
     session: { id: number; exam: string };
     questions: Question[];
     answers: Record<number, Answer>;
     remaining: number;
+    pelanggaran: number;
 }) {
     const [nomor, setNomor] = useState(0);
     const [answers, setAnswers] = useState(awal);
@@ -51,6 +53,39 @@ export default function UjianShow({
 
         return () => clearInterval(id);
     }, [batas]);
+
+    // Anti-curang: catat pindah tab & keluar layar penuh
+    const [pelanggaran, setPelanggaran] = useState(awalPelanggaran);
+    const [penuh, setPenuh] = useState(false); // awal halaman: belum layar penuh
+    const log = useHttp<{ event: string }, { jumlah: number }>({ event: '' });
+
+    const catat = (event: 'pindah_tab' | 'keluar_layar_penuh') => {
+        log.submit(StudentExamController.log(session.id), {
+            optimistic: () => ({ event }),
+            onSuccess: (res) => setPelanggaran(res.jumlah),
+        }).catch(() => {});
+    };
+
+    useEffect(() => {
+        const pindahTab = () => {
+            if (document.hidden) catat('pindah_tab');
+        };
+        const gantiLayar = () => {
+            const aktif = document.fullscreenElement !== null;
+            setPenuh(aktif);
+            if (!aktif) catat('keluar_layar_penuh');
+        };
+
+        document.addEventListener('visibilitychange', pindahTab);
+        document.addEventListener('fullscreenchange', gantiLayar);
+
+        return () => {
+            document.removeEventListener('visibilitychange', pindahTab);
+            document.removeEventListener('fullscreenchange', gantiLayar);
+        };
+    }, []);
+
+    const masukLayarPenuh = () => document.documentElement.requestFullscreen().catch(() => {});
 
     const soal = questions[nomor];
     const jawab = answers[soal.id];
@@ -96,6 +131,17 @@ export default function UjianShow({
 
     return (
         <>
+            {!penuh && (
+                <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background/95 p-6 text-center">
+                    <p className="text-xl font-semibold">Ujian dikerjakan dalam layar penuh</p>
+                    {pelanggaran > 0 && (
+                        <p className="text-red-500">Tercatat {pelanggaran} kali keluar dari ujian.</p>
+                    )}
+                    <Button size="lg" onClick={masukLayarPenuh}>
+                        Masuk layar penuh
+                    </Button>
+                </div>
+            )}
             <Head title={session.exam} />
 
             <div className="grid gap-6 p-4 lg:grid-cols-[1fr_300px]">
@@ -147,6 +193,11 @@ export default function UjianShow({
                 </div>
 
                 <div className="space-y-4 rounded-xl border p-4">
+                    {pelanggaran > 0 && (
+                        <div className="rounded-md bg-red-600/15 p-2 text-sm text-red-500">
+                            ⚠ {pelanggaran}× keluar ujian, tercatat untuk guru
+                        </div>
+                    )}
                     <div className="font-semibold">Nomor soal</div>
                     <div className="grid grid-cols-5 gap-2">
                         {questions.map((q, i) => (

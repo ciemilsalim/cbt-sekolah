@@ -16,6 +16,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('ujian', [StudentExamController::class, 'join'])->name('ujian.join');
     Route::get('ujian/{session}', [StudentExamController::class, 'show'])->name('ujian.show');
     Route::put('ujian/{session}/jawab', [StudentExamController::class, 'answer'])->name('ujian.answer');
+    Route::post('ujian/{session}/log', [StudentExamController::class, 'log'])->name('ujian.log');
     Route::post('ujian/{session}/selesai', [StudentExamController::class, 'submit'])->name('ujian.submit');
 });
 

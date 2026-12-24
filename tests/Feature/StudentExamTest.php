@@ -20,8 +20,7 @@ test('token benar membuat sesi dan kunci jawaban tidak terkirim', function () {
     ujianBerjalan();
     $siswa = User::factory()->create();
 
-    $this->actingAs($siswa)->post(route('ujian.join'), ['token' => 'cbt8ab']);
-    $session = ExamSession::firstOrFail();
+    $session = ikutUjian($siswa, 'cbt8ab');
 
     $this->actingAs($siswa)->get(route('ujian.show', $session))
         ->assertInertia(fn (Assert $page) => $page
@@ -34,8 +33,7 @@ test('token benar membuat sesi dan kunci jawaban tidak terkirim', function () {
 test('jawaban ditolak setelah waktu habis', function () {
     $exam = ujianBerjalan(durasi: 60);
     $siswa = User::factory()->create();
-    $this->actingAs($siswa)->post(route('ujian.join'), ['token' => 'CBT8AB']);
-    $session = ExamSession::firstOrFail();
+    $session = ikutUjian($siswa);
     $soal = $exam->questions->first();
 
     $this->travel(61)->minutes();

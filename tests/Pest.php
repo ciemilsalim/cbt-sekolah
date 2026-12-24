@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Exam;
+use App\Models\ExamSession;
 use App\Models\Question;
 use App\Models\Subject;
 use App\Models\User;
@@ -38,4 +39,17 @@ function ujianBerjalan(int $durasi = 60): Exam
     $exam->questions()->sync($soal->values()->mapWithKeys(fn ($q, $i) => [$q->id => ['position' => $i + 1]]));
 
     return $exam;
+}
+
+/*
+| Siswa masuk dengan token dari "perangkatnya", lalu cookie perangkat itu
+| dipakai untuk request berikutnya di tes yang sama.
+*/
+function ikutUjian(User $siswa, string $token = 'CBT8AB'): ExamSession
+{
+    test()->actingAs($siswa)->post(route('ujian.join'), ['token' => $token]);
+    $session = ExamSession::where('user_id', $siswa->id)->latest('id')->firstOrFail();
+    test()->withCookie('cbt_perangkat_'.$session->id, $session->device_token);
+
+    return $session;
 }

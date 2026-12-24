@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Answer;
 use App\Models\Exam;
+use App\Models\ExamLog;
 use App\Models\ExamSession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -44,6 +47,18 @@ class StudentExamController extends Controller
             ['started_at' => now()], // jam server, bukan jam laptop siswa
         );
 
+        // Satu akun, satu perangkat: perangkat pertama dapat "kunci" di cookie.
+        $cookie = 'cbt_perangkat_'.$session->id;
+
+        if ($session->device_token === null) {
+            $session->update(['device_token' => Str::random(40)]);
+            Cookie::queue($cookie, $session->device_token, 60 * 24);
+        } elseif ($request->cookie($cookie) !== $session->device_token) {
+            throw ValidationException::withMessages([
+                'token' => 'Ujian ini sudah dibuka di perangkat lain. Hubungi pengawas.',
+            ]);
+        }
+
         return to_route('ujian.show', $session);
     }
 
@@ -52,7 +67,7 @@ class StudentExamController extends Controller
      */
     public function show(Request $request, ExamSession $session): Response|RedirectResponse
     {
-        abort_unless($session->user_id === $request->user()->id, 403);
+        $this->cekSiswa($request, $session);
 
         if ($session->isExpired()) {
             Inertia::flash('toast', ['type' => 'info', 'message' => 'Waktu ujian sudah selesai.']);
@@ -82,6 +97,7 @@ class StudentExamController extends Controller
                 ->get(['question_id', 'option_id', 'is_doubtful'])
                 ->keyBy('question_id'),
             'remaining' => (int) now()->diffInSeconds($session->deadline(), true),
+            'pelanggaran' => $session->logs()->count(),
         ]);
     }
 
@@ -90,7 +106,7 @@ class StudentExamController extends Controller
      */
     public function answer(Request $request, ExamSession $session): JsonResponse
     {
-        abort_unless($session->user_id === $request->user()->id, 403);
+        $this->cekSiswa($request, $session);
         abort_if($session->isExpired(), 403, 'Waktu ujian sudah habis.');
 
         $data = $request->validate([
@@ -121,15 +137,42 @@ class StudentExamController extends Controller
     }
 
     /**
+     * Catat siswa pindah tab atau keluar dari layar penuh.
+     */
+    public function log(Request $request, ExamSession $session): JsonResponse
+    {
+        $this->cekSiswa($request, $session);
+        abort_if($session->isExpired(), 403, 'Waktu ujian sudah habis.');
+
+        $data = $request->validate(['event' => ['required', Rule::in(ExamLog::EVENTS)]]);
+        $session->logs()->create($data);
+
+        return response()->json(['jumlah' => $session->logs()->count()]);
+    }
+
+    /**
      * Siswa menekan tombol Selesai.
      */
     public function submit(Request $request, ExamSession $session): RedirectResponse
     {
-        abort_unless($session->user_id === $request->user()->id, 403);
+        $this->cekSiswa($request, $session);
 
         $session->update(['submitted_at' => $session->submitted_at ?? now()]);
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Jawaban sudah dikirim.']);
 
         return to_route('dashboard');
+    }
+
+    /**
+     * Sesi harus milik siswa ini DAN dibuka dari perangkat yang sama.
+     */
+    private function cekSiswa(Request $request, ExamSession $session): void
+    {
+        abort_unless($session->user_id === $request->user()->id, 403);
+        abort_unless(
+            $request->cookie('cbt_perangkat_'.$session->id) === $session->device_token,
+            403,
+            'Sesi ujian ini terbuka di perangkat lain.',
+        );
     }
 }
