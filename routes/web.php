@@ -3,12 +3,20 @@
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\QuestionImportController;
+use App\Http\Controllers\StudentExamController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+
+    // Halaman ujian siswa
+    Route::get('ujian', [StudentExamController::class, 'create'])->name('ujian.token');
+    Route::post('ujian', [StudentExamController::class, 'join'])->name('ujian.join');
+    Route::get('ujian/{session}', [StudentExamController::class, 'show'])->name('ujian.show');
+    Route::put('ujian/{session}/jawab', [StudentExamController::class, 'answer'])->name('ujian.answer');
+    Route::post('ujian/{session}/selesai', [StudentExamController::class, 'submit'])->name('ujian.submit');
 });
 
 Route::middleware(['auth', 'verified', 'can:kelola-soal'])->group(function () {

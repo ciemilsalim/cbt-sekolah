@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, ClipboardList, FileQuestion, FolderGit2, LayoutGrid } from 'lucide-react';
+import { BookOpen, ClipboardList, FileQuestion, FolderGit2, LayoutGrid, PenLine } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -16,6 +16,7 @@ import {
 import { dashboard } from '@/routes';
 import { index as examsIndex } from '@/routes/exams';
 import { index as questionsIndex } from '@/routes/questions';
+import { token as ujianToken } from '@/routes/ujian';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -33,6 +34,11 @@ const mainNavItems: NavItem[] = [
         title: 'Ujian',
         href: examsIndex(),
         icon: ClipboardList,
+    },
+    {
+        title: 'Ikut Ujian',
+        href: ujianToken(),
+        icon: PenLine,
     },
 ];
 

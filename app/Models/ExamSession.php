@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,5 +33,21 @@ class ExamSession extends Model
     public function answers(): HasMany
     {
         return $this->hasMany(Answer::class);
+    }
+
+    /**
+     * Batas waktu siswa ini, dihitung dari jam server:
+     * waktu mulai + durasi, tetapi tidak boleh melewati jadwal selesai ujian.
+     */
+    public function deadline(): CarbonInterface
+    {
+        $batas = $this->started_at->copy()->addMinutes($this->exam->duration_minutes);
+
+        return $batas->min($this->exam->ends_at);
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->submitted_at !== null || now()->greaterThanOrEqualTo($this->deadline());
     }
 }
