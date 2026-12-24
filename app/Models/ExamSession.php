@@ -57,4 +57,33 @@ class ExamSession extends Model
     {
         return $this->submitted_at !== null || now()->greaterThanOrEqualTo($this->deadline());
     }
+
+    /**
+     * Nilai 0-100: jumlah jawaban benar dibagi jumlah soal ujian.
+     */
+    public function hitungNilai(): float
+    {
+        $jumlahSoal = $this->exam->questions()->count();
+
+        if ($jumlahSoal === 0) {
+            return 0;
+        }
+
+        $benar = $this->answers()
+            ->whereHas('option', fn ($q) => $q->where('is_correct', true))
+            ->count();
+
+        return round($benar / $jumlahSoal * 100, 2);
+    }
+
+    /**
+     * Tutup sesi dan simpan nilainya (dipakai tombol Selesai dan ujian:tutup).
+     */
+    public function selesaikan(CarbonInterface $waktu): void
+    {
+        $this->update([
+            'submitted_at' => $this->submitted_at ?? $waktu,
+            'score' => $this->hitungNilai(),
+        ]);
+    }
 }

@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { BarChart3, Plus } from 'lucide-react';
+import RekapController from '@/actions/App/Http/Controllers/RekapController';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -45,7 +46,14 @@ export default function ExamIndex({ exams }: { exams: Exam[] }) {
                                 </div>
                                 <Badge variant="secondary">{exam.subject.name}</Badge>
                             </div>
-                            <p className="mt-4 font-mono text-3xl font-bold tracking-[0.3em]">{exam.token}</p>
+                            <div className="mt-4 flex items-end justify-between gap-4">
+                                <p className="font-mono text-3xl font-bold tracking-[0.3em]">{exam.token}</p>
+                                <Button asChild size="sm" variant="outline">
+                                    <Link href={RekapController.show(exam.id)}>
+                                        <BarChart3 /> Rekap nilai
+                                    </Link>
+                                </Button>
+                            </div>
                         </div>
                     ))}
                 </div>

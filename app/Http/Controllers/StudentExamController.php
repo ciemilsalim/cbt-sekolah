@@ -157,7 +157,7 @@ class StudentExamController extends Controller
     {
         $this->cekSiswa($request, $session);
 
-        $session->update(['submitted_at' => $session->submitted_at ?? now()]);
+        $session->selesaikan(now()); // simpan waktu kirim + nilai
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Jawaban sudah dikirim.']);
 
         return to_route('dashboard');

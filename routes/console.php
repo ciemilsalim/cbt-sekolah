@@ -17,7 +17,7 @@ Artisan::command('ujian:tutup', function () {
         ->with('exam')
         ->each(function (ExamSession $session) use (&$ditutup) {
             if ($session->isExpired()) {
-                $session->update(['submitted_at' => $session->deadline()]);
+                $session->selesaikan($session->deadline());
                 $ditutup++;
             }
         });
