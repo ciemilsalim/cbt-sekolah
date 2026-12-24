@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Answer;
 use App\Models\Exam;
 use App\Models\ExamSession;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -87,7 +88,7 @@ class StudentExamController extends Controller
     /**
      * Simpan pilihan jawaban dan tanda ragu-ragu.
      */
-    public function answer(Request $request, ExamSession $session): RedirectResponse
+    public function answer(Request $request, ExamSession $session): JsonResponse
     {
         abort_unless($session->user_id === $request->user()->id, 403);
         abort_if($session->isExpired(), 403, 'Waktu ujian sudah habis.');
@@ -104,7 +105,7 @@ class StudentExamController extends Controller
             'is_doubtful' => ['boolean'],
         ]);
 
-        Answer::updateOrCreate(
+        $answer = Answer::updateOrCreate(
             ['exam_session_id' => $session->id, 'question_id' => $data['question_id']],
             [
                 'option_id' => $data['option_id'] ?? null,
@@ -112,7 +113,11 @@ class StudentExamController extends Controller
             ],
         );
 
-        return back();
+        // Balasan JSON untuk useHttp: kapan tersimpan + sisa waktu versi server
+        return response()->json([
+            'saved_at' => $answer->updated_at->toIso8601String(),
+            'remaining' => (int) now()->diffInSeconds($session->deadline(), true),
+        ]);
     }
 
     /**

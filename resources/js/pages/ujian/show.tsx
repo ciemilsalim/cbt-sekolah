@@ -1,5 +1,5 @@
-import { Head, router } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { Head, router, useHttp } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
 import StudentExamController from '@/actions/App/Http/Controllers/StudentExamController';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 type Option = { id: number; label: string; body: string };
 type Question = { id: number; body: string; options: Option[] };
 type Answer = { question_id: number; option_id: number | null; is_doubtful: boolean };
+type Simpan = { saved_at: string; remaining: number };
 
 const jam = (s: number) =>
     [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((n) => String(n).padStart(2, '0')).join(':');
@@ -26,17 +27,30 @@ export default function UjianShow({
 }) {
     const [nomor, setNomor] = useState(0);
     const [answers, setAnswers] = useState(awal);
+    const [batas, setBatas] = useState(() => Date.now() + remaining * 1000);
     const [sisa, setSisa] = useState(remaining);
+    const [status, setStatus] = useState<'tersimpan' | 'menyimpan' | 'gagal'>('tersimpan');
+    const terkirim = useRef(false);
 
-    // Timer: sisa detik dari server, dihitung mundur di browser.
+    // useHttp: request kecil ke server tanpa memuat ulang halaman
+    const http = useHttp<Answer, Simpan>({ question_id: 0, option_id: null, is_doubtful: false });
+
+    const kirim = () => {
+        if (terkirim.current) return; // jangan kirim dua kali
+        terkirim.current = true;
+        router.post(StudentExamController.submit(session.id));
+    };
+
+    // Timer: hitung mundur ke batas waktu; saat 0, ujian dikirim otomatis.
     useEffect(() => {
-        const selesai = Date.now() + remaining * 1000;
         const id = setInterval(() => {
-            setSisa(Math.max(0, Math.round((selesai - Date.now()) / 1000)));
+            const s = Math.max(0, Math.round((batas - Date.now()) / 1000));
+            setSisa(s);
+            if (s === 0) kirim();
         }, 1000);
 
         return () => clearInterval(id);
-    }, [remaining]);
+    }, [batas]);
 
     const soal = questions[nomor];
     const jawab = answers[soal.id];
@@ -48,11 +62,25 @@ export default function UjianShow({
             is_doubtful: jawab?.is_doubtful ?? false,
             ...ubah,
         };
-        setAnswers({ ...answers, [soal.id]: baru });
-        router.put(StudentExamController.answer(session.id), baru, {
-            preserveScroll: true,
-            preserveState: true,
-        });
+        const lama = answers;
+
+        setAnswers({ ...answers, [soal.id]: baru }); // optimistic: tampilan langsung berubah
+        setStatus('menyimpan');
+
+        http.submit(StudentExamController.answer(session.id), {
+            optimistic: () => baru, // data yang dikirim = jawaban baru
+            onSuccess: (res) => {
+                setStatus('tersimpan');
+                setBatas(Date.now() + res.remaining * 1000); // samakan timer dengan server
+            },
+            onHttpException: (res) => {
+                if (res.status === 403) kirim(); // server bilang waktu habis
+            },
+            onNetworkError: () => {
+                setAnswers(lama); // gagal: kembalikan tampilan
+                setStatus('gagal');
+            },
+        }).catch(() => {});
     };
 
     const warna = (q: Question, i: number) => {
@@ -74,6 +102,11 @@ export default function UjianShow({
                 <div className="space-y-5 rounded-xl border p-6">
                     <div className="flex items-center justify-between">
                         <span className="font-semibold">Soal {nomor + 1} dari {questions.length}</span>
+                        <span className={cn('ml-auto mr-3 text-sm', status === 'gagal' ? 'text-red-500' : 'text-muted-foreground')}>
+                            {status === 'menyimpan' && 'Menyimpan…'}
+                            {status === 'gagal' && 'Gagal menyimpan, cek koneksi'}
+                            {status === 'tersimpan' && 'Tersimpan ✓'}
+                        </span>
                         <span
                             className={cn(
                                 'rounded-md px-3 py-1 font-mono text-lg',
@@ -125,7 +158,7 @@ export default function UjianShow({
                     <Button
                         variant="destructive"
                         className="w-full"
-                        onClick={() => confirm('Kirim semua jawaban?') && router.post(StudentExamController.submit(session.id))}
+                        onClick={() => confirm('Kirim semua jawaban?') && kirim()}
                     >
                         Selesai
                     </Button>
