@@ -9,7 +9,10 @@ export default function QuestionCreate({ subjects }: { subjects: Subject[] }) {
             <Head title="Tambah soal" />
 
             <div className="max-w-3xl space-y-6 p-4">
-                <Heading title="Tambah soal" description="Pilihan ganda, 4–5 opsi, satu kunci" />
+                <Heading
+                    title="Tambah soal"
+                    description="Pilihan ganda, 4–5 opsi, satu kunci"
+                />
                 <QuestionForm subjects={subjects} />
             </div>
         </>

@@ -14,15 +14,26 @@ export default function QuestionImport({ header }: { header: string[] }) {
             <Head title="Import soal" />
 
             <div className="max-w-3xl space-y-6 p-4">
-                <Heading title="Import soal dari CSV" description="Simpan dari Excel sebagai CSV, lalu upload di sini" />
+                <Heading
+                    title="Import soal dari CSV"
+                    description="Simpan dari Excel sebagai CSV, lalu upload di sini"
+                />
 
                 <div className="rounded-lg border bg-muted/40 p-4 text-sm">
-                    <p className="font-medium">Baris pertama harus berisi kolom:</p>
+                    <p className="font-medium">
+                        Baris pertama harus berisi kolom:
+                    </p>
                     <code className="mt-2 block">{header.join(' ; ')}</code>
-                    <p className="mt-2 text-muted-foreground">Pemisah titik koma (;) atau koma (,) sama-sama bisa. Kolom e boleh kosong.</p>
+                    <p className="mt-2 text-muted-foreground">
+                        Pemisah titik koma (;) atau koma (,) sama-sama bisa.
+                        Kolom e boleh kosong.
+                    </p>
                 </div>
 
-                <Form {...QuestionImportController.store.form()} className="space-y-4">
+                <Form
+                    {...QuestionImportController.store.form()}
+                    className="space-y-4"
+                >
                     {({ processing, errors }) => {
                         const rowErrors = Object.entries(errors)
                             .filter(([key]) => key.startsWith('rows.'))
@@ -32,14 +43,20 @@ export default function QuestionImport({ header }: { header: string[] }) {
                             <>
                                 <div className="grid gap-2">
                                     <Label htmlFor="file">File CSV</Label>
-                                    <Input id="file" name="file" type="file" accept=".csv,text/csv" />
+                                    <Input
+                                        id="file"
+                                        name="file"
+                                        type="file"
+                                        accept=".csv,text/csv"
+                                    />
                                     <InputError message={errors.file} />
                                 </div>
 
                                 {rowErrors.length > 0 && (
                                     <div className="rounded-lg border border-red-500/50 bg-red-500/10 p-4 text-sm">
                                         <p className="font-medium text-red-400">
-                                            Tidak ada soal yang disimpan. Perbaiki baris berikut:
+                                            Tidak ada soal yang disimpan.
+                                            Perbaiki baris berikut:
                                         </p>
                                         <ul className="mt-2 list-disc space-y-1 pl-5">
                                             {rowErrors.map((message) => (
