@@ -8,11 +8,17 @@ import { cn } from '@/lib/utils';
 
 type Option = { id: number; label: string; body: string };
 type Question = { id: number; body: string; options: Option[] };
-type Answer = { question_id: number; option_id: number | null; is_doubtful: boolean };
+type Answer = {
+    question_id: number;
+    option_id: number | null;
+    is_doubtful: boolean;
+};
 type Simpan = { saved_at: string; remaining: number };
 
 const jam = (s: number) =>
-    [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((n) => String(n).padStart(2, '0')).join(':');
+    [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
+        .map((n) => String(n).padStart(2, '0'))
+        .join(':');
 
 export default function UjianShow({
     session,
@@ -31,11 +37,17 @@ export default function UjianShow({
     const [answers, setAnswers] = useState(awal);
     const [batas, setBatas] = useState(() => Date.now() + remaining * 1000);
     const [sisa, setSisa] = useState(remaining);
-    const [status, setStatus] = useState<'tersimpan' | 'menyimpan' | 'gagal'>('tersimpan');
+    const [status, setStatus] = useState<'tersimpan' | 'menyimpan' | 'gagal'>(
+        'tersimpan',
+    );
     const terkirim = useRef(false);
 
     // useHttp: request kecil ke server tanpa memuat ulang halaman
-    const http = useHttp<Answer, Simpan>({ question_id: 0, option_id: null, is_doubtful: false });
+    const http = useHttp<Answer, Simpan>({
+        question_id: 0,
+        option_id: null,
+        is_doubtful: false,
+    });
 
     const kirim = () => {
         if (terkirim.current) return; // jangan kirim dua kali
@@ -85,7 +97,8 @@ export default function UjianShow({
         };
     }, []);
 
-    const masukLayarPenuh = () => document.documentElement.requestFullscreen().catch(() => {});
+    const masukLayarPenuh = () =>
+        document.documentElement.requestFullscreen().catch(() => {});
 
     const soal = questions[nomor];
     const jawab = answers[soal.id];
@@ -124,7 +137,9 @@ export default function UjianShow({
         return cn(
             'h-10 rounded-md border text-sm font-semibold',
             a?.is_doubtful && 'border-amber-400 bg-amber-400 text-black', // ragu-ragu
-            !a?.is_doubtful && a?.option_id && 'border-emerald-500 bg-emerald-500 text-white', // dijawab
+            !a?.is_doubtful &&
+                a?.option_id &&
+                'border-emerald-500 bg-emerald-500 text-white', // dijawab
             i === nomor && 'ring-2 ring-sky-500 ring-offset-2',
         );
     };
@@ -133,9 +148,13 @@ export default function UjianShow({
         <>
             {!penuh && (
                 <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background/95 p-6 text-center">
-                    <p className="text-xl font-semibold">Ujian dikerjakan dalam layar penuh</p>
+                    <p className="text-xl font-semibold">
+                        Ujian dikerjakan dalam layar penuh
+                    </p>
                     {pelanggaran > 0 && (
-                        <p className="text-red-500">Tercatat {pelanggaran} kali keluar dari ujian.</p>
+                        <p className="text-red-500">
+                            Tercatat {pelanggaran} kali keluar dari ujian.
+                        </p>
                     )}
                     <Button size="lg" onClick={masukLayarPenuh}>
                         Masuk layar penuh
@@ -147,16 +166,28 @@ export default function UjianShow({
             <div className="grid gap-6 p-4 lg:grid-cols-[1fr_300px]">
                 <div className="space-y-5 rounded-xl border p-6">
                     <div className="flex items-center justify-between">
-                        <span className="font-semibold">Soal {nomor + 1} dari {questions.length}</span>
-                        <span className={cn('ml-auto mr-3 text-sm', status === 'gagal' ? 'text-red-500' : 'text-muted-foreground')}>
+                        <span className="font-semibold">
+                            Soal {nomor + 1} dari {questions.length}
+                        </span>
+                        <span
+                            className={cn(
+                                'mr-3 ml-auto text-sm',
+                                status === 'gagal'
+                                    ? 'text-red-500'
+                                    : 'text-muted-foreground',
+                            )}
+                        >
                             {status === 'menyimpan' && 'Menyimpan…'}
-                            {status === 'gagal' && 'Gagal menyimpan, cek koneksi'}
+                            {status === 'gagal' &&
+                                'Gagal menyimpan, cek koneksi'}
                             {status === 'tersimpan' && 'Tersimpan ✓'}
                         </span>
                         <span
                             className={cn(
                                 'rounded-md px-3 py-1 font-mono text-lg',
-                                sisa < 300 ? 'bg-red-600 text-white' : 'bg-muted', // 5 menit terakhir
+                                sisa < 300
+                                    ? 'bg-red-600 text-white'
+                                    : 'bg-muted', // 5 menit terakhir
                             )}
                         >
                             {jam(sisa)}
@@ -171,22 +202,39 @@ export default function UjianShow({
                                 key={o.id}
                                 type="button"
                                 onClick={() => simpan({ option_id: o.id })}
-                                className={cn('flex w-full gap-3 rounded-lg border p-3 text-left', jawab?.option_id === o.id && 'border-sky-500 bg-sky-500/10')}
+                                className={cn(
+                                    'flex w-full gap-3 rounded-lg border p-3 text-left',
+                                    jawab?.option_id === o.id &&
+                                        'border-sky-500 bg-sky-500/10',
+                                )}
                             >
-                                <span className="font-bold">{o.label}.</span> {o.body}
+                                <span className="font-bold">{o.label}.</span>{' '}
+                                {o.body}
                             </button>
                         ))}
                     </div>
 
                     <div className="flex items-center justify-between">
-                        <Button variant="outline" disabled={nomor === 0} onClick={() => setNomor(nomor - 1)}>
+                        <Button
+                            variant="outline"
+                            disabled={nomor === 0}
+                            onClick={() => setNomor(nomor - 1)}
+                        >
                             Sebelumnya
                         </Button>
                         <Label className="flex items-center gap-2">
-                            <Checkbox checked={jawab?.is_doubtful ?? false} onCheckedChange={(v) => simpan({ is_doubtful: v === true })} />
+                            <Checkbox
+                                checked={jawab?.is_doubtful ?? false}
+                                onCheckedChange={(v) =>
+                                    simpan({ is_doubtful: v === true })
+                                }
+                            />
                             Ragu-ragu
                         </Label>
-                        <Button disabled={nomor === questions.length - 1} onClick={() => setNomor(nomor + 1)}>
+                        <Button
+                            disabled={nomor === questions.length - 1}
+                            onClick={() => setNomor(nomor + 1)}
+                        >
                             Berikutnya
                         </Button>
                     </div>
@@ -201,7 +249,12 @@ export default function UjianShow({
                     <div className="font-semibold">Nomor soal</div>
                     <div className="grid grid-cols-5 gap-2">
                         {questions.map((q, i) => (
-                            <button key={q.id} type="button" className={warna(q, i)} onClick={() => setNomor(i)}>
+                            <button
+                                key={q.id}
+                                type="button"
+                                className={warna(q, i)}
+                                onClick={() => setNomor(i)}
+                            >
                                 {i + 1}
                             </button>
                         ))}
@@ -209,7 +262,9 @@ export default function UjianShow({
                     <Button
                         variant="destructive"
                         className="w-full"
-                        onClick={() => confirm('Kirim semua jawaban?') && kirim()}
+                        onClick={() =>
+                            confirm('Kirim semua jawaban?') && kirim()
+                        }
                     >
                         Selesai
                     </Button>

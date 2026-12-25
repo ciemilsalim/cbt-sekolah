@@ -12,9 +12,15 @@ export default function UjianToken() {
             <Head title="Ikut ujian" />
 
             <div className="mx-auto max-w-md space-y-6 p-4 pt-12">
-                <Heading title="Ikut ujian" description="Masukkan token dari guru pengawas" />
+                <Heading
+                    title="Ikut ujian"
+                    description="Masukkan token dari guru pengawas"
+                />
 
-                <Form {...StudentExamController.join.form()} className="space-y-4">
+                <Form
+                    {...StudentExamController.join.form()}
+                    className="space-y-4"
+                >
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
@@ -30,7 +36,11 @@ export default function UjianToken() {
                                 <InputError message={errors.token} />
                             </div>
 
-                            <Button type="submit" className="w-full" disabled={processing}>
+                            <Button
+                                type="submit"
+                                className="w-full"
+                                disabled={processing}
+                            >
                                 Mulai ujian
                             </Button>
                         </>
