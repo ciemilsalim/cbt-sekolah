@@ -49,7 +49,8 @@ function ikutUjian(User $siswa, string $token = 'CBT8AB'): ExamSession
 {
     test()->actingAs($siswa)->post(route('ujian.join'), ['token' => $token]);
     $session = ExamSession::where('user_id', $siswa->id)->latest('id')->firstOrFail();
-    test()->withCookie('cbt_perangkat_'.$session->id, $session->device_token);
+    // withCredentials: supaya cookie juga ikut di request JSON (putJson/postJson)
+    test()->withCredentials()->withCookie('cbt_perangkat_'.$session->id, $session->device_token);
 
     return $session;
 }
