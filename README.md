@@ -98,6 +98,7 @@ Perubahan di cabang `main` yang tidak ditayangkan di video:
 - Data demo (`DatabaseSeeder`): email siswa dibuat tetap (`siswa01`–`siswa30`) dan 10 soal Informatika sungguhan, supaya mudah dicoba.
 - Zona waktu bisa diatur lewat `APP_TIMEZONE` (bawaan Laravel `UTC` membuat jadwal ujian bergeser di Indonesia).
 - Tes tambahan untuk data demo, README, lisensi, dan workflow GitHub Actions.
+- Perbaikan setelah tes dijalankan di GitHub Actions: import CSV kini menerima nama mapel tanpa peduli huruf besar/kecil (kode Ep5 menolak "Informatika"), dan helper tes `ikutUjian()` memakai `withCredentials()` supaya cookie perangkat ikut di request JSON.
 
 ## Catatan
 
