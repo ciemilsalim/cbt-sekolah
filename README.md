@@ -21,18 +21,18 @@ Setiap episode punya tag git. Untuk melihat kode persis seperti di akhir episode
 git checkout ep06
 ```
 
-| Tag | Episode | Video |
-|---|---|---|
+| Tag    | Episode                              | Video                        |
+| ------ | ------------------------------------ | ---------------------------- |
 | `ep01` | Kenalan, hitung harga & siapkan alat | https://youtu.be/RYmYm-bfAdo |
-| `ep02` | Spec & aturan agent | https://youtu.be/TPxW2yzmu74 |
-| `ep03` | Rancang database | https://youtu.be/I-Jdh818nLc |
-| `ep04` | Bank soal | https://youtu.be/lGi1wGK0W4Y |
-| `ep05` | Import soal & buat ujian | https://youtu.be/DohsGqNPGcM |
-| `ep06` | Halaman ujian siswa | https://youtu.be/P4FBy0Nad3Q |
-| `ep07` | Autosave & kirim otomatis | https://youtu.be/cQGf8ZjtWFQ |
-| `ep08` | Anti-curang | https://youtu.be/-7U9wHFKTcM |
-| `ep09` | Nilai & rekap | https://youtu.be/Kz-uaJSjMuA |
-| `ep10` | Online-kan & hitung ulang harga | https://youtu.be/1INAh8sG_Tw |
+| `ep02` | Spec & aturan agent                  | https://youtu.be/TPxW2yzmu74 |
+| `ep03` | Rancang database                     | https://youtu.be/I-Jdh818nLc |
+| `ep04` | Bank soal                            | https://youtu.be/lGi1wGK0W4Y |
+| `ep05` | Import soal & buat ujian             | https://youtu.be/DohsGqNPGcM |
+| `ep06` | Halaman ujian siswa                  | https://youtu.be/P4FBy0Nad3Q |
+| `ep07` | Autosave & kirim otomatis            | https://youtu.be/cQGf8ZjtWFQ |
+| `ep08` | Anti-curang                          | https://youtu.be/-7U9wHFKTcM |
+| `ep09` | Nilai & rekap                        | https://youtu.be/Kz-uaJSjMuA |
+| `ep10` | Online-kan & hitung ulang harga      | https://youtu.be/1INAh8sG_Tw |
 
 Cabang `main` = kode `ep10` + perbaikan agar siap dibagikan (lihat [Di luar video](#di-luar-video)).
 
@@ -68,10 +68,10 @@ php artisan schedule:work
 
 Semua password: **`password`**
 
-| Peran | Email |
-|---|---|
-| Admin | `admin@cbt.test` |
-| Guru | `guru@cbt.test` |
+| Peran          | Email                                   |
+| -------------- | --------------------------------------- |
+| Admin          | `admin@cbt.test`                        |
+| Guru           | `guru@cbt.test`                         |
 | Siswa kelas 8A | `siswa01@cbt.test` … `siswa15@cbt.test` |
 | Siswa kelas 8B | `siswa16@cbt.test` … `siswa30@cbt.test` |
 
