@@ -33,7 +33,11 @@ export default function QuestionForm({
         question?.options.find((o) => o.label === label);
 
     return (
-        <Form {...action} options={{ preserveScroll: true }} className="space-y-6">
+        <Form
+            {...action}
+            options={{ preserveScroll: true }}
+            className="space-y-6"
+        >
             {({ processing, errors }) => (
                 <>
                     <div className="grid gap-2">
@@ -41,7 +45,9 @@ export default function QuestionForm({
                         <select
                             id="subject_id"
                             name="subject_id"
-                            defaultValue={question?.subject_id ?? subjects[0]?.id}
+                            defaultValue={
+                                question?.subject_id ?? subjects[0]?.id
+                            }
                             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                         >
                             {subjects.map((s) => (
@@ -67,7 +73,12 @@ export default function QuestionForm({
 
                     <div className="grid gap-2">
                         <Label htmlFor="image">Gambar (opsional)</Label>
-                        <Input id="image" name="image" type="file" accept="image/*" />
+                        <Input
+                            id="image"
+                            name="image"
+                            type="file"
+                            accept="image/*"
+                        />
                         <InputError message={errors.image} />
                     </div>
 
@@ -83,15 +94,23 @@ export default function QuestionForm({
                                         type="radio"
                                         name="correct"
                                         value={label}
-                                        defaultChecked={option(label)?.is_correct}
+                                        defaultChecked={
+                                            option(label)?.is_correct
+                                        }
                                         aria-label={`Kunci ${label}`}
                                         className="size-4 accent-primary"
                                     />
-                                    <span className="w-5 font-semibold">{label}</span>
+                                    <span className="w-5 font-semibold">
+                                        {label}
+                                    </span>
                                     <Input
                                         name={`options[${label}]`}
                                         defaultValue={option(label)?.body}
-                                        placeholder={label === 'E' ? 'Opsional' : `Opsi ${label}`}
+                                        placeholder={
+                                            label === 'E'
+                                                ? 'Opsional'
+                                                : `Opsi ${label}`
+                                        }
                                     />
                                 </div>
                                 <InputError
