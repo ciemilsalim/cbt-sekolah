@@ -17,7 +17,10 @@ type Exam = {
 };
 
 const waktu = (iso: string) =>
-    new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+    new Date(iso).toLocaleString('id-ID', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+    });
 
 export default function ExamIndex({ exams }: { exams: Exam[] }) {
     return (
@@ -26,7 +29,10 @@ export default function ExamIndex({ exams }: { exams: Exam[] }) {
 
             <div className="space-y-6 p-4">
                 <div className="flex items-start justify-between gap-4">
-                    <Heading title="Ujian" description="Bagikan token kepada siswa saat ujian dimulai" />
+                    <Heading
+                        title="Ujian"
+                        description="Bagikan token kepada siswa saat ujian dimulai"
+                    />
                     <Button asChild>
                         <Link href={create()}>
                             <Plus /> Buat ujian
@@ -39,15 +45,23 @@ export default function ExamIndex({ exams }: { exams: Exam[] }) {
                         <div key={exam.id} className="rounded-xl border p-5">
                             <div className="flex items-start justify-between gap-4">
                                 <div>
-                                    <p className="font-semibold">{exam.title}</p>
+                                    <p className="font-semibold">
+                                        {exam.title}
+                                    </p>
                                     <p className="text-sm text-muted-foreground">
-                                        {waktu(exam.starts_at)} · {exam.duration_minutes} menit · {exam.questions_count} soal
+                                        {waktu(exam.starts_at)} ·{' '}
+                                        {exam.duration_minutes} menit ·{' '}
+                                        {exam.questions_count} soal
                                     </p>
                                 </div>
-                                <Badge variant="secondary">{exam.subject.name}</Badge>
+                                <Badge variant="secondary">
+                                    {exam.subject.name}
+                                </Badge>
                             </div>
                             <div className="mt-4 flex items-end justify-between gap-4">
-                                <p className="font-mono text-3xl font-bold tracking-[0.3em]">{exam.token}</p>
+                                <p className="font-mono text-3xl font-bold tracking-[0.3em]">
+                                    {exam.token}
+                                </p>
                                 <Button asChild size="sm" variant="outline">
                                     <Link href={RekapController.show(exam.id)}>
                                         <BarChart3 /> Rekap nilai

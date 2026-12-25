@@ -23,19 +23,28 @@ export default function ExamCreate({
             <Head title="Buat ujian" />
 
             <div className="max-w-4xl space-y-6 p-4">
-                <Heading title="Buat ujian" description="Token dibuat otomatis saat disimpan" />
+                <Heading
+                    title="Buat ujian"
+                    description="Token dibuat otomatis saat disimpan"
+                />
 
                 <Form {...ExamController.store.form()} className="space-y-6">
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
                                 <Label htmlFor="title">Nama ujian</Label>
-                                <Input id="title" name="title" placeholder="PH Informatika 8A" />
+                                <Input
+                                    id="title"
+                                    name="title"
+                                    placeholder="PH Informatika 8A"
+                                />
                                 <InputError message={errors.title} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="subject_id">Mata pelajaran</Label>
+                                <Label htmlFor="subject_id">
+                                    Mata pelajaran
+                                </Label>
                                 <select
                                     id="subject_id"
                                     name="subject_id"
@@ -52,37 +61,74 @@ export default function ExamCreate({
                             <div className="grid gap-4 sm:grid-cols-3">
                                 <div className="grid gap-2">
                                     <Label htmlFor="starts_at">Mulai</Label>
-                                    <Input id="starts_at" name="starts_at" type="datetime-local" />
+                                    <Input
+                                        id="starts_at"
+                                        name="starts_at"
+                                        type="datetime-local"
+                                    />
                                     <InputError message={errors.starts_at} />
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="ends_at">Selesai</Label>
-                                    <Input id="ends_at" name="ends_at" type="datetime-local" />
+                                    <Input
+                                        id="ends_at"
+                                        name="ends_at"
+                                        type="datetime-local"
+                                    />
                                     <InputError message={errors.ends_at} />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label htmlFor="duration_minutes">Durasi (menit)</Label>
-                                    <Input id="duration_minutes" name="duration_minutes" type="number" min={5} max={300} defaultValue={60} />
-                                    <InputError message={errors.duration_minutes} />
+                                    <Label htmlFor="duration_minutes">
+                                        Durasi (menit)
+                                    </Label>
+                                    <Input
+                                        id="duration_minutes"
+                                        name="duration_minutes"
+                                        type="number"
+                                        min={5}
+                                        max={300}
+                                        defaultValue={60}
+                                    />
+                                    <InputError
+                                        message={errors.duration_minutes}
+                                    />
                                 </div>
                             </div>
 
                             <div className="flex gap-6">
                                 <Label className="flex items-center gap-2">
-                                    <Checkbox name="shuffle_questions" defaultChecked /> Acak urutan soal
+                                    <Checkbox
+                                        name="shuffle_questions"
+                                        defaultChecked
+                                    />{' '}
+                                    Acak urutan soal
                                 </Label>
                                 <Label className="flex items-center gap-2">
-                                    <Checkbox name="shuffle_options" defaultChecked /> Acak urutan opsi
+                                    <Checkbox
+                                        name="shuffle_options"
+                                        defaultChecked
+                                    />{' '}
+                                    Acak urutan opsi
                                 </Label>
                             </div>
 
                             <fieldset className="grid gap-2">
-                                <legend className="mb-2 text-sm font-medium">Pilih soal</legend>
+                                <legend className="mb-2 text-sm font-medium">
+                                    Pilih soal
+                                </legend>
                                 <div className="max-h-80 overflow-y-auto rounded-lg border">
                                     {questions.map((q) => (
-                                        <Label key={q.id} className="flex items-center gap-3 border-b p-3 font-normal last:border-0">
-                                            <Checkbox name="question_ids[]" value={String(q.id)} />
-                                            <span className="truncate">{q.body}</span>
+                                        <Label
+                                            key={q.id}
+                                            className="flex items-center gap-3 border-b p-3 font-normal last:border-0"
+                                        >
+                                            <Checkbox
+                                                name="question_ids[]"
+                                                value={String(q.id)}
+                                            />
+                                            <span className="truncate">
+                                                {q.body}
+                                            </span>
                                         </Label>
                                     ))}
                                 </div>

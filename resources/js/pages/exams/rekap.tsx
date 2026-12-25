@@ -22,7 +22,11 @@ type Props = {
     baris: Baris[];
 };
 
-const warna = { 'Belum ikut': 'outline', Mengerjakan: 'secondary', Selesai: 'default' } as const;
+const warna = {
+    'Belum ikut': 'outline',
+    Mengerjakan: 'secondary',
+    Selesai: 'default',
+} as const;
 
 export default function Rekap({ exam, kelas, pilih, baris }: Props) {
     const dinilai = baris.filter((b) => b.nilai !== null);
@@ -30,10 +34,18 @@ export default function Rekap({ exam, kelas, pilih, baris }: Props) {
     const rata = dinilai.length ? total / dinilai.length : 0;
 
     const gantiKelas = (id: number) =>
-        router.get(RekapController.show(exam.id), { kelas: id }, { preserveState: true });
+        router.get(
+            RekapController.show(exam.id),
+            { kelas: id },
+            { preserveState: true },
+        );
 
     const reset = (sessionId: number) =>
-        router.post(RekapController.reset(sessionId), {}, { preserveScroll: true });
+        router.post(
+            RekapController.reset(sessionId),
+            {},
+            { preserveScroll: true },
+        );
 
     return (
         <>
@@ -46,7 +58,11 @@ export default function Rekap({ exam, kelas, pilih, baris }: Props) {
                         description={`Rata-rata ${rata.toFixed(1)} · ${dinilai.length} dari ${baris.length} siswa selesai`}
                     />
                     <Button asChild variant="outline">
-                        <a href={RekapController.export.url(exam.id, { query: { kelas: pilih } })}>
+                        <a
+                            href={RekapController.export.url(exam.id, {
+                                query: { kelas: pilih },
+                            })}
+                        >
                             <Download /> Ekspor Excel
                         </a>
                     </Button>
@@ -82,15 +98,29 @@ export default function Rekap({ exam, kelas, pilih, baris }: Props) {
                                 <td className="py-2">{i + 1}</td>
                                 <td>{b.nama}</td>
                                 <td>
-                                    <Badge variant={warna[b.status]}>{b.status}</Badge>
+                                    <Badge variant={warna[b.status]}>
+                                        {b.status}
+                                    </Badge>
                                 </td>
-                                <td className="text-right font-semibold">{b.nilai ?? '-'}</td>
-                                <td className={b.pelanggaran > 0 ? 'text-right font-semibold text-red-500' : 'text-right'}>
+                                <td className="text-right font-semibold">
+                                    {b.nilai ?? '-'}
+                                </td>
+                                <td
+                                    className={
+                                        b.pelanggaran > 0
+                                            ? 'text-right font-semibold text-red-500'
+                                            : 'text-right'
+                                    }
+                                >
                                     {b.pelanggaran}
                                 </td>
                                 <td className="text-right">
                                     {b.terkunci && b.session_id && (
-                                        <Button size="sm" variant="ghost" onClick={() => reset(b.session_id!)}>
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={() => reset(b.session_id!)}
+                                        >
                                             <RotateCcw /> Reset perangkat
                                         </Button>
                                     )}
