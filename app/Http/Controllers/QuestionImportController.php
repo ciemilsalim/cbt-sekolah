@@ -75,12 +75,15 @@ class QuestionImportController extends Controller
             $row['kunci'] = strtoupper($row['kunci']);
 
             $validator = Validator::make($row, [
-                'mapel' => ['required', Rule::in($subjects->keys()->all())],
+                'mapel' => ['required', function ($attribute, $value, $fail) use ($subjects) {
+                    if (! $subjects->has(strtolower($value))) {
+                        $fail("mapel \"{$value}\" belum terdaftar");
+                    }
+                }],
                 'pertanyaan' => ['required', 'max:5000'],
                 'a' => ['required'], 'b' => ['required'], 'c' => ['required'], 'd' => ['required'],
                 'kunci' => ['required', Rule::in(StoreQuestionRequest::LABELS)],
             ], [
-                'mapel.in' => 'mapel ":input" belum terdaftar',
                 'kunci.in' => 'kunci ":input" tidak valid (A–E)',
                 'required' => 'kolom :attribute kosong',
             ]);
